@@ -33,7 +33,7 @@
 // wallet is not dead, it is at 1%; 😭 is a feeling about the wallet, not
 // the wallet itself.
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -153,6 +153,10 @@ function entryPath(): string {
 }
 
 if (process.argv.includes('--verify')) {
+  if (!existsSync(entryPath())) {
+    console.error(`INVALID: no entry file at ${entryPath()} — run main.ts first`);
+    process.exit(1);
+  }
   const text = readFileSync(entryPath(), 'utf8');
   const problems = validateEntry(text);
   if (problems.length > 0) {
